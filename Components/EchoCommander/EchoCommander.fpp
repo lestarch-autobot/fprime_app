@@ -92,7 +92,7 @@ module FPrimeApp {
         # Parameters
         # ----------------------------------------------------------------------
 
-        @ Rate-group ticks between echo commands
+        @ Rate-group ticks between echo commands; 0 is used as 1
         param TICKS_PER_COMMAND: U32 default ECHO_COMMANDER_TICKS_PER_COMMAND
 
         ###############################################################################

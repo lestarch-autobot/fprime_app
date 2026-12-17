@@ -43,10 +43,12 @@ counting its occurrences (`CommandsSent`, `EchoesMatched`, `EchoMismatches`, `Ec
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `TICKS_PER_COMMAND` | `U32` | `ECHO_COMMANDER_TICKS_PER_COMMAND` (10) | Rate-group ticks between echo commands |
+| `TICKS_PER_COMMAND` | `U32` | `ECHO_COMMANDER_TICKS_PER_COMMAND` (10) | Rate-group ticks between echo commands. 0 is used as 1 (a command every tick); no upper limit is enforced, and a value longer than a test's wait stops the echo traffic it observes. |
 
 The `TicksPerCommand` channel reports the value in use: it is written when parameters are loaded at start-up,
-with the value obtained from the parameter database or the default, and on each `TICKS_PER_COMMAND_PRM_SET`.
+with the value obtained from the parameter database or the default, and on each `TICKS_PER_COMMAND_PRM_SET` that changes the value. `TICKS_PER_COMMAND_PRM_SET` changes the value
+in use only; `TICKS_PER_COMMAND_PRM_SAVE` stores it in the parameter database, and a value set without a save is
+lost when the application restarts.
 The parameter is the deployment's demonstration of `FPrimeCfs::TblPrmDb`.
 
 ## Requirements

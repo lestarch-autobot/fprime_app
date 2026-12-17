@@ -47,8 +47,11 @@ U32 EchoCommander ::ticksPerCommand() {
     Fw::ParamValid valid;
     const U32 ticks = this->paramGet_TICKS_PER_COMMAND(valid);
     // Before parameters are loaded the parameter holds no value
-    return ((valid == Fw::ParamValid::VALID) || (valid == Fw::ParamValid::DEFAULT)) ? ticks
-                                                                                    : ECHO_COMMANDER_TICKS_PER_COMMAND;
+    if ((valid != Fw::ParamValid::VALID) && (valid != Fw::ParamValid::DEFAULT)) {
+        return ECHO_COMMANDER_TICKS_PER_COMMAND;
+    }
+    // A command is sent at most once per tick
+    return (ticks == 0) ? 1 : ticks;
 }
 
 void EchoCommander ::parametersLoaded() {

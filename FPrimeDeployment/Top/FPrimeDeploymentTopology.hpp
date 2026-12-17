@@ -20,7 +20,8 @@ namespace FPrimeApp {
  *   1. Call the autocoded `initComponents()` function initializing each component via the `component.init` method
  *   2. Call the autocoded `setBaseIds()` function to set the base IDs (offset) for each component instance
  *   3. Call the autocoded `connectComponents()` function to wire-together the topology of components
- *   4. Configure components requiring custom configuration
+ *   4. Configure components requiring custom configuration, then register and load the parameter table
+ *      (`tblPrmDb.setup()`), which must precede step 5
  *   5. Call the autocoded `loadParameters()` function to cause each component to load initial parameter values
  *   6. Call the autocoded `startTasks()` function to start the active component tasks
  *   7. Start tasks not owned by active components

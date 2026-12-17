@@ -7,8 +7,7 @@ namespace FPrimeApp {
 const ComCfg::Apid::T EchoCommanderTester::CMD_APID;
 
 EchoCommanderTester ::EchoCommanderTester()
-    : EchoCommanderGTestBase("EchoCommanderTester", EchoCommanderTester::MAX_HISTORY_SIZE),
-      component("EchoCommander") {
+    : EchoCommanderGTestBase("EchoCommanderTester", EchoCommanderTester::MAX_HISTORY_SIZE), component("EchoCommander") {
     this->initComponents();
     this->connectPorts();
     this->component.configure(CMD_APID);
@@ -156,7 +155,6 @@ void EchoCommanderTester ::testCommandBusy() {
     ASSERT_TLM_CommandsBusy(0, 1);
 }
 
-
 void EchoCommanderTester ::testEchoTruncated() {
     Fw::Buffer command = this->sendAndReturnCommand();
     // Same leading bytes, one byte short: sizes differ, so it is a mismatch
@@ -185,12 +183,27 @@ void EchoCommanderTester ::testParameterPeriod() {
     this->paramSet_TICKS_PER_COMMAND(2, Fw::ParamValid::VALID);
     this->paramSend_TICKS_PER_COMMAND(0, 1);
     ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, EchoCommander::OPCODE_TICKS_PER_COMMAND_SET, 1, Fw::CmdResponse::OK);
     ASSERT_TLM_TicksPerCommand_SIZE(2);
     ASSERT_TLM_TicksPerCommand(1, 2);
     this->invoke_to_run(0, 0);
     ASSERT_from_cfsCommandOut_SIZE(1);
     this->invoke_to_run(0, 0);
     ASSERT_from_cfsCommandOut_SIZE(2);
+
+    // Saved to the parameter database
+    this->paramSave_TICKS_PER_COMMAND(0, 2);
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(1, EchoCommander::OPCODE_TICKS_PER_COMMAND_SAVE, 2, Fw::CmdResponse::OK);
+
+    // 0 is used as 1: a command every tick
+    this->paramSet_TICKS_PER_COMMAND(0, Fw::ParamValid::VALID);
+    this->paramSend_TICKS_PER_COMMAND(0, 3);
+    ASSERT_TLM_TicksPerCommand(2, 1);
+    command = this->fromPortHistory_cfsCommandOut->at(1).data;
+    this->invoke_to_cfsCommandReturnIn(0, command, this->fromPortHistory_cfsCommandOut->at(1).context);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(3);
 
     // The database holds no value: the default is used and reported
     EchoCommanderTester other;
