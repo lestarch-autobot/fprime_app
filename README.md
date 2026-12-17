@@ -10,3 +10,4 @@ See [fprime_cfs](https://github.com/fprime-community/fprime_cfs) for more inform
 | --- | --- | --- |
 | `FPrimeApp::EchoResponder` | Echoes raw cFS command payloads from the native `raw_commander` app back as raw cFS telemetry | [SDD](./Components/EchoResponder/docs/sdd.md) |
 | `FPrimeApp::EchoCommander` | Sends raw cFS commands to the native `raw_commanded` app every 10 rate-group ticks and checks the telemetry echo | [SDD](./Components/EchoCommander/docs/sdd.md) |
+| `FPrimeApp::FatalTrigger` | Raises a FATAL event on command, to exercise the FATAL handling of the deployment | [SDD](./Components/FatalTrigger/docs/sdd.md) |

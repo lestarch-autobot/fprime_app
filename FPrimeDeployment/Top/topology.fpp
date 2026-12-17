@@ -29,6 +29,7 @@ module FPrimeApp {
     instance rateGroup1
     instance echoResponder
     instance echoCommander
+    instance fatalTrigger
 
   # ----------------------------------------------------------------------
   # Pattern graph specifiers
