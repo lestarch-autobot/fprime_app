@@ -1,7 +1,7 @@
 # FPrimeApp::FatalTrigger
 
-A passive component that raises a FATAL event on command. It exists so that an operator or an integration
-test can exercise the FATAL handling of the deployment (`FPrimeCfs::CfsFatalHandler` in the `CfsCore`
+A passive component that raises a FATAL event on command. It is test support for the reference
+deployment: it exists so that an operator or an integration test can exercise the FATAL handling of the deployment (`FPrimeCfs::CfsFatalHandler` in the `CfsCore`
 subtopology): the hosting cFS application stops, cFS and the other applications keep running.
 
 ## Commands
@@ -23,8 +23,11 @@ a child task of the F Prime cFS application). `Svc::EventManager` announces the 
 on that same task. With `FPrimeCfs::CfsFatalHandler` the handler does not return, so the `OK` command
 response is never sent and the command stays open on the ground.
 
-After the command, cFE ES deletes the F Prime application. Restart it with the ES start-application
-command or by restarting cFS.
+After the command, cFE ES deletes the F Prime application. Restart cFS to bring it back.
+
+The command has no arming step, by design. Do not instantiate the component in a flight topology.
+
+The unit test of the component is run by hand (`fprime-util check`); no workflow runs it.
 
 ## Requirements
 
