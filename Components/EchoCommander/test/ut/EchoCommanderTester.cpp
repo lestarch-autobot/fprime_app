@@ -167,4 +167,38 @@ void EchoCommanderTester ::testEchoTruncated() {
     ASSERT_EVENTS_EchoMatched_SIZE(0);
 }
 
+void EchoCommanderTester ::testParameterPeriod() {
+    // Loaded from the parameter database at start-up
+    this->paramSet_TICKS_PER_COMMAND(3, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    ASSERT_TLM_TicksPerCommand_SIZE(1);
+    ASSERT_TLM_TicksPerCommand(0, 3);
+    this->invoke_to_run(0, 0);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(0);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(1);
+    Fw::Buffer command = this->fromPortHistory_cfsCommandOut->at(0).data;
+    this->invoke_to_cfsCommandReturnIn(0, command, this->fromPortHistory_cfsCommandOut->at(0).context);
+
+    // Changed by command
+    this->paramSet_TICKS_PER_COMMAND(2, Fw::ParamValid::VALID);
+    this->paramSend_TICKS_PER_COMMAND(0, 1);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_TLM_TicksPerCommand_SIZE(2);
+    ASSERT_TLM_TicksPerCommand(1, 2);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(1);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(2);
+
+    // The database holds no value: the default is used and reported
+    EchoCommanderTester other;
+    other.paramSet_TICKS_PER_COMMAND(0, Fw::ParamValid::INVALID);
+    other.component.loadParameters();
+    ASSERT_EQ(other.tlmHistory_TicksPerCommand->size(), 1U);
+    ASSERT_EQ(other.tlmHistory_TicksPerCommand->at(0).arg, static_cast<U32>(ECHO_COMMANDER_TICKS_PER_COMMAND));
+    (void)other.tickUntilCommand();
+}
+
 }  // namespace FPrimeApp

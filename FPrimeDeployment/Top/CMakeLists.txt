@@ -19,4 +19,5 @@ register_fprime_module(
         "${CMAKE_CURRENT_LIST_DIR}/FPrimeDeploymentTopology.cpp"
     DEPENDS
         Fw_Logger
+        FPrimeCfs_TblPrmDb
 )

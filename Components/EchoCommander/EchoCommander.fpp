@@ -3,10 +3,10 @@ module FPrimeApp {
     @ Maximum raw payload (bytes) sent by the commander; matches the raw cFS commanded app
     constant ECHO_COMMANDER_MAX_PAYLOAD = 32
 
-    @ Rate-group ticks between echo commands
+    @ Default rate-group ticks between echo commands
     constant ECHO_COMMANDER_TICKS_PER_COMMAND = 10
 
-    @ Every ECHO_COMMANDER_TICKS_PER_COMMAND rate-group ticks, sends a raw cFS command
+    @ Every TICKS_PER_COMMAND rate-group ticks, sends a raw cFS command
     @ with a random opaque payload to the raw cFS commanded app and checks that the
     @ raw cFS telemetry echo carries the same bytes. Header construction, checksum and
     @ time-tagging happen in the ComCfs subtopology.
@@ -85,6 +85,16 @@ module FPrimeApp {
         telemetry EchoTimeouts: U32 update on change
         telemetry CommandsBusy: U32 update on change
 
+        @ Rate-group ticks between echo commands in use, as obtained from the parameter
+        telemetry TicksPerCommand: U32 update on change
+
+        # ----------------------------------------------------------------------
+        # Parameters
+        # ----------------------------------------------------------------------
+
+        @ Rate-group ticks between echo commands
+        param TICKS_PER_COMMAND: U32 default ECHO_COMMANDER_TICKS_PER_COMMAND
+
         ###############################################################################
         # Standard AC Ports
         ###############################################################################
@@ -92,5 +102,10 @@ module FPrimeApp {
         event port logOut
         text event port logTextOut
         telemetry port tlmOut
+        command recv port cmdIn
+        command reg port cmdRegOut
+        command resp port cmdResponseOut
+        param get port prmGetOut
+        param set port prmSetOut
     }
 }

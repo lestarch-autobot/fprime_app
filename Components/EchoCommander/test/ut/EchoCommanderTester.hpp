@@ -22,6 +22,7 @@ class EchoCommanderTester final : public EchoCommanderGTestBase {
     void testEchoUnexpected();
     void testEchoTimeout();
     void testCommandBusy();
+    void testParameterPeriod();
 
   private:
     //! Tick the rate group until a command is due; returns the sent command buffer (asserts one was sent)
