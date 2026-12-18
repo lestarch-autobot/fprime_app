@@ -24,6 +24,14 @@ telemetry packets FPrimeDeploymentPackets {
     FPrimeApp.echoCommander.EchoesUnexpected
     FPrimeApp.echoCommander.EchoTimeouts
     FPrimeApp.echoCommander.CommandsBusy
+    FPrimeApp.echoCommander.TicksPerCommand
+    # Parameter table state and event counters
+    FPrimeApp.tblPrmDb.TableState
+    FPrimeApp.tblPrmDb.TableUpdatedCount
+    FPrimeApp.tblPrmDb.TableFullCount
+    FPrimeApp.tblPrmDb.ValueTooLargeCount
+    FPrimeApp.tblPrmDb.TableNotLoadedCount
+    FPrimeApp.tblPrmDb.TableServiceErrorCount
   }
 
 } omit {

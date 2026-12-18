@@ -43,9 +43,28 @@ U32 EchoCommander ::nextRandom() {
     return this->m_seed;
 }
 
+U32 EchoCommander ::ticksPerCommand() {
+    Fw::ParamValid valid;
+    const U32 ticks = this->paramGet_TICKS_PER_COMMAND(valid);
+    // Before parameters are loaded the parameter holds no value
+    if ((valid != Fw::ParamValid::VALID) && (valid != Fw::ParamValid::DEFAULT)) {
+        return ECHO_COMMANDER_TICKS_PER_COMMAND;
+    }
+    // A command is sent at most once per tick
+    return (ticks == 0) ? 1 : ticks;
+}
+
+void EchoCommander ::parametersLoaded() {
+    this->tlmWrite_TicksPerCommand(this->ticksPerCommand());
+}
+
+void EchoCommander ::parameterUpdated(FwPrmIdType id) {
+    this->tlmWrite_TicksPerCommand(this->ticksPerCommand());
+}
+
 void EchoCommander ::run_handler(FwIndexType portNum, U32 context) {
     this->m_ticks++;
-    if (this->m_ticks >= ECHO_COMMANDER_TICKS_PER_COMMAND) {
+    if (this->m_ticks >= this->ticksPerCommand()) {
         this->m_ticks = 0;
         this->sendCommand();
     }

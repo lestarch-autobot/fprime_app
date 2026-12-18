@@ -3,7 +3,7 @@
 #include "STest/Random/Random.hpp"
 
 TEST(Nominal, PeriodicCommand) {
-    COMMENT("A raw cFS command with a random payload is sent every ECHO_COMMANDER_TICKS_PER_COMMAND ticks");
+    COMMENT("A raw cFS command with a random payload is sent every the default number of ticks");
     REQUIREMENT("FPRIMEAPP-ECHOCOMMANDER-001");
     REQUIREMENT("FPRIMEAPP-ECHOCOMMANDER-006");
     FPrimeApp::EchoCommanderTester tester;
@@ -53,6 +53,13 @@ TEST(OffNominal, EchoTruncated) {
     REQUIREMENT("FPRIMEAPP-ECHOCOMMANDER-002");
     FPrimeApp::EchoCommanderTester tester;
     tester.testEchoTruncated();
+}
+
+TEST(Nominal, ParameterPeriod) {
+    COMMENT("The TICKS_PER_COMMAND parameter sets the ticks between commands and is reported on TicksPerCommand");
+    REQUIREMENT("FPRIMEAPP-ECHOCOMMANDER-007");
+    FPrimeApp::EchoCommanderTester tester;
+    tester.testParameterPeriod();
 }
 
 int main(int argc, char** argv) {

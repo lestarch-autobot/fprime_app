@@ -33,6 +33,12 @@ module FPrimeApp {
     stack size Default.STACK_SIZE \
     priority 120  # cFS/OSAL semantics: lower = more urgent; most urgent app task
 
+  @ Parameter database stored in a cFE Table Services critical table
+  instance tblPrmDb: FPrimeCfs.TblPrmDb base id 0x1003B000 \
+    queue size Default.QUEUE_SIZE \
+    stack size Default.STACK_SIZE \
+    priority 180
+
   # ----------------------------------------------------------------------
   # Passive component instances
   # ----------------------------------------------------------------------

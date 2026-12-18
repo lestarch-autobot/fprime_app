@@ -28,6 +28,12 @@ class EchoCommander final : public EchoCommanderComponentBase {
                                 const FPrimeCfs::CfsTime& sysTime,
                                 Fw::Buffer& data) override;
 
+    void parametersLoaded() override;
+    void parameterUpdated(FwPrmIdType id) override;
+
+    //! Rate-group ticks between echo commands: the parameter, or the default before parameters are loaded
+    U32 ticksPerCommand();
+
     //! Next pseudo-random value (xorshift32)
     U32 nextRandom();
     void sendCommand();

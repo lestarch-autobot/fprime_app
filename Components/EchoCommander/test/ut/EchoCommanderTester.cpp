@@ -7,8 +7,7 @@ namespace FPrimeApp {
 const ComCfg::Apid::T EchoCommanderTester::CMD_APID;
 
 EchoCommanderTester ::EchoCommanderTester()
-    : EchoCommanderGTestBase("EchoCommanderTester", EchoCommanderTester::MAX_HISTORY_SIZE),
-      component("EchoCommander") {
+    : EchoCommanderGTestBase("EchoCommanderTester", EchoCommanderTester::MAX_HISTORY_SIZE), component("EchoCommander") {
     this->initComponents();
     this->connectPorts();
     this->component.configure(CMD_APID);
@@ -156,7 +155,6 @@ void EchoCommanderTester ::testCommandBusy() {
     ASSERT_TLM_CommandsBusy(0, 1);
 }
 
-
 void EchoCommanderTester ::testEchoTruncated() {
     Fw::Buffer command = this->sendAndReturnCommand();
     // Same leading bytes, one byte short: sizes differ, so it is a mismatch
@@ -165,6 +163,55 @@ void EchoCommanderTester ::testEchoTruncated() {
     ASSERT_EVENTS_EchoMismatch(0, 1, static_cast<U32>(command.getSize()), static_cast<U32>(command.getSize() - 1));
     ASSERT_TLM_EchoMismatches(0, 1);
     ASSERT_EVENTS_EchoMatched_SIZE(0);
+}
+
+void EchoCommanderTester ::testParameterPeriod() {
+    // Loaded from the parameter database at start-up
+    this->paramSet_TICKS_PER_COMMAND(3, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    ASSERT_TLM_TicksPerCommand_SIZE(1);
+    ASSERT_TLM_TicksPerCommand(0, 3);
+    this->invoke_to_run(0, 0);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(0);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(1);
+    Fw::Buffer command = this->fromPortHistory_cfsCommandOut->at(0).data;
+    this->invoke_to_cfsCommandReturnIn(0, command, this->fromPortHistory_cfsCommandOut->at(0).context);
+
+    // Changed by command
+    this->paramSet_TICKS_PER_COMMAND(2, Fw::ParamValid::VALID);
+    this->paramSend_TICKS_PER_COMMAND(0, 1);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, EchoCommander::OPCODE_TICKS_PER_COMMAND_SET, 1, Fw::CmdResponse::OK);
+    ASSERT_TLM_TicksPerCommand_SIZE(2);
+    ASSERT_TLM_TicksPerCommand(1, 2);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(1);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(2);
+
+    // Saved to the parameter database
+    this->paramSave_TICKS_PER_COMMAND(0, 2);
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(1, EchoCommander::OPCODE_TICKS_PER_COMMAND_SAVE, 2, Fw::CmdResponse::OK);
+
+    // 0 is used as 1: a command every tick
+    this->paramSet_TICKS_PER_COMMAND(0, Fw::ParamValid::VALID);
+    this->paramSend_TICKS_PER_COMMAND(0, 3);
+    ASSERT_TLM_TicksPerCommand(2, 1);
+    command = this->fromPortHistory_cfsCommandOut->at(1).data;
+    this->invoke_to_cfsCommandReturnIn(0, command, this->fromPortHistory_cfsCommandOut->at(1).context);
+    this->invoke_to_run(0, 0);
+    ASSERT_from_cfsCommandOut_SIZE(3);
+
+    // The database holds no value: the default is used and reported
+    EchoCommanderTester other;
+    other.paramSet_TICKS_PER_COMMAND(0, Fw::ParamValid::INVALID);
+    other.component.loadParameters();
+    ASSERT_EQ(other.tlmHistory_TicksPerCommand->size(), 1U);
+    ASSERT_EQ(other.tlmHistory_TicksPerCommand->at(0).arg, static_cast<U32>(ECHO_COMMANDER_TICKS_PER_COMMAND));
+    (void)other.tickUntilCommand();
 }
 
 }  // namespace FPrimeApp

@@ -12,6 +12,19 @@ The deployment:
    the `FPrimeCfs.SchAppDriver`.
 3. Drives the bridge from the cFS run loop via `cfsBridge.process()`.
 
+## Parameters
+
+Parameters are stored by `FPrimeCfs::TblPrmDb` (instance `tblPrmDb`) in the cFE Table Services critical table
+`FPRIME_APP.PrmTbl`; there is no `Svc::PrmDb` and no `PRM_SAVE_FILE` command. `tblPrmDb.setup()` registers and
+loads the table before `loadParameters()`. A `<PARAMETER>_PRM_SAVE` command stores a value in the table, where
+it survives a processor reset. The table is dumped, loaded, validated and activated with the cFE Table Services
+ground commands, and the file `/cf/prm_tbl.tbl` is loaded at a power-on start; the procedure is in the
+[component SDD](https://github.com/fprime-community/fprime_cfs/blob/devel/FPrimeCfs/TblPrmDb/docs/sdd.md).
+
+The reference installs no `/cf/prm_tbl.tbl`. A start without that file therefore reports, as expected, the cFE
+event `Unable to open` for the file, one `tblPrmDb.TableServiceError` (call `LOAD`) and
+`tblPrmDb.TableLoaded` with source `EMPTY`; `TableServiceErrorCount` then reads 1.
+
 ## Initialization error handling
 
 Initialization failures are fatal to the application. If pipe creation or any software bus
@@ -35,5 +48,5 @@ Besides the F Prime command/telemetry traffic, the deployment subscribes to two 
 inter-application echo demonstration: command APID `0x0A0` (message id `0x18A0`, function code 1, from the
 reference's `raw_commander` app) routed to `FPrimeApp::EchoResponder`, and telemetry APID `0x0A3` (message id
 `0x08A3`, from the `raw_commanded` app) routed to `FPrimeApp::EchoCommander`. `EchoResponder` answers on telemetry
-APID `0x0A1` and `EchoCommander` commands APID `0x0A2`, function code 1, every 10 rate-group ticks. See
+APID `0x0A1` and `EchoCommander` commands APID `0x0A2`, function code 1, every `TICKS_PER_COMMAND` rate-group ticks (a parameter, default 10). See
 `Components/EchoResponder/docs/sdd.md` and `Components/EchoCommander/docs/sdd.md`.
