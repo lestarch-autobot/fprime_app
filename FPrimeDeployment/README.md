@@ -20,6 +20,11 @@ respectively), the topology is not started, and the application exits via
 `CFE_ES_ExitApp(CFE_ES_RunStatus_APP_ERROR)`. On success an informational event (event ID 1)
 reports the application version.
 
+A FATAL event after initialization also stops the application: `FPrimeCfs.CfsFatalHandler` of the
+`CfsCore` subtopology calls `CFE_ES_ExitApp(CFE_ES_RunStatus_APP_ERROR)` on the task that announced the
+FATAL, and cFS keeps running. The ground command `FPrimeApp.fatalTrigger.TRIGGER_FATAL` raises such a FATAL
+for test; see `Components/FatalTrigger/docs/sdd.md`.
+
 This application is not built standalone: it is compiled as part of a cFS mission build. See
 [fprime_cfs_reference](https://github.com/fprime-community/fprime_cfs_reference) for a complete
 system that builds and runs this application.

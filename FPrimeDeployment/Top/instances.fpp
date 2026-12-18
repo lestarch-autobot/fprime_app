@@ -43,4 +43,6 @@ module FPrimeApp {
 
   instance echoCommander: FPrimeApp.EchoCommander base id 0x10021000
 
+  instance fatalTrigger: FPrimeApp.FatalTrigger base id 0x10022000
+
 }
