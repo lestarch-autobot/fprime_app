@@ -33,6 +33,8 @@ class OsalProbeTester final : public OsalProbeGTestBase {
     Fw::CmdStringArg path(const char* name) const;
     //! Expect one OK response to the opcode, then clear the history
     void expectOk(FwOpcodeType opcode);
+    //! Expect one VALIDATION_ERROR response and no event; clear the history
+    void expectRefused(FwOpcodeType opCode);
     //! Run FS_OP and expect the status and the value
     void fsOp(OsalProbe_FsOp op, const char* name, const char* name2, Os::FileSystemStatus status, U64 value);
 

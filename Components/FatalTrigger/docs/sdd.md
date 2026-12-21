@@ -41,7 +41,11 @@ The commands have no arming step, by design. Do not instantiate the component in
 Nothing but this sentence and the topology of the deployment keeps the component out of a build: it is
 compiled with the other components of `fprime_app` and instantiated in `FPrimeDeployment`.
 
-The unit test of the component is run by hand (`fprime-util check`); no workflow runs it.
+The assertion argument is an `FwAssertArgType`, a signed 32-bit integer on the reference platform: a
+commanded value above `0x7FFFFFFF` is reported as a negative number.
+
+`fprime_app` has no project of its own: the unit test of the component is built by an F Prime unit-test
+project that adds this directory, and no workflow runs it.
 
 ## Requirements
 

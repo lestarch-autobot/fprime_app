@@ -53,7 +53,7 @@ module FPrimeApp {
 
         @ Write text at the position of the file
         sync command FILE_WRITE(
-            data: string size 64 @< Bytes to write, without a terminator
+            data: string size FW_CMD_STRING_MAX_SIZE @< Bytes to write, without a terminator
         )
 
         @ Read from the position of the file

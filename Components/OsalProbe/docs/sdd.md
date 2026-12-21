@@ -19,7 +19,7 @@ status is the result, reported in the event.
 | --- | --- | --- |
 | `FILE_OPEN(path, mode, overwrite)` | `Os::File::open` on the one file of the component | `FileOpened` |
 | `FILE_CLOSE` | `Os::File::close` | `FileClosed` |
-| `FILE_WRITE(data)` | `Os::File::write` of the text, without terminator | `FileWritten` |
+| `FILE_WRITE(data)` | `Os::File::write` of the text (at most `FW_CMD_STRING_MAX_SIZE` - 1 characters), without terminator | `FileWritten` |
 | `FILE_READ(byteCount)` | `Os::File::read` of at most 64 bytes | `FileRead` |
 | `FILE_SEEK(offset, absolute)` | `Os::File::seek`, then `position` | `FileSeek` |
 | `FILE_SIZE` | `Os::File::size` and `position` | `FileSize` |
@@ -30,10 +30,15 @@ status is the result, reported in the event.
 | `FS_OP(op, path, path2)` | The `Os::FileSystem` call named by `op` (`FsOp`) | `FsResult`, with the size, path type or free bytes as value |
 | `REPORT_OSAL_OBJECTS` | `OS_ForEachObjectOfType` per object type | `OsalObjects` |
 
-A command whose Os call would assert responds `VALIDATION_ERROR` without making the call: an open of the
-file or the directory while it is open, a mode outside the enumeration or `OPEN_NO_MODE`, a read of more
-than 64 bytes, a negative absolute seek offset, an `FsOp` outside the enumeration. Data read is reported
-as text up to its first zero byte.
+A command is refused with `VALIDATION_ERROR`, without a call and without an event, for: an open of the
+file or the directory while it is open (a second directory open would lose the open OSAL directory), a
+mode outside the enumeration or `OPEN_NO_MODE`, a read of more than 64 bytes, a negative absolute seek
+offset (`Os::File` asserts on it), an `FsOp` outside the enumeration. Data read is reported as text up to
+its first zero byte; other bytes are reported as read.
+
+The calls run on the task that dispatches the command. `COPY_FILE`, `MOVE_FILE` between volumes and
+`APPEND_FILE` take as long as the file is large and hold up command dispatch meanwhile; the tests use
+files of a few bytes.
 
 ## Use
 
@@ -47,10 +52,16 @@ uses `REPORT_OSAL_OBJECTS`.
 
 | Requirement | Description | Verification |
 | --- | --- | --- |
-| FPRIMEAPP-OSALPROBE-001 | Each file, directory and file system command shall make the one Os call it names and report the returned status, and the value where the call returns one, in its event. | Unit Test, Integration Test |
-| FPRIMEAPP-OSALPROBE-002 | `REPORT_OSAL_OBJECTS` shall report the number of OSAL objects in use per object type. | Unit Test (counter stubbed), Integration Test |
+| FPRIMEAPP-OSALPROBE-001 | Each `FILE_` command shall make the one `Os::File` call it names and report the returned status, and the byte count, data or position where the call returns one, in its event. | Unit Test, Integration Test |
+| FPRIMEAPP-OSALPROBE-002 | Each `DIR_` command shall make the one `Os::Directory` call it names and report the returned status, and the entry name for a read, in its event. | Unit Test, Integration Test |
+| FPRIMEAPP-OSALPROBE-003 | `FS_OP` shall make the `Os::FileSystem` call named by its operation and report the returned status and value in its event. | Unit Test, Integration Test |
+| FPRIMEAPP-OSALPROBE-004 | `REPORT_OSAL_OBJECTS` shall report the number of OSAL objects in use per object type. | Unit Test (counter stubbed), Integration Test |
+| FPRIMEAPP-OSALPROBE-005 | A command with an argument listed under Commands as refused shall respond `VALIDATION_ERROR` and emit no event. | Unit Test (the enumeration checks by inspection) |
 
 ## Unit tests
 
-`test/ut`, on the autocoded `OsalProbeGTestBase`, with the Os services the unit-test build selects and a
-stub of the OSAL object counter. Run by hand (`fprime-util check`); no workflow runs them.
+`test/ut`, on the autocoded `OsalProbeGTestBase`, with the Os services the unit-test build selects. A build
+without cFS (no `core_api` target), which a unit-test build is, compiles `test/ut/OsalObjectCounterStub.cpp`
+in place of `OsalObjectCounter.cpp`, so `REPORT_OSAL_OBJECTS` reports the fixed counts of the stub there.
+`fprime_app` has no project of its own: the tests are built by an F Prime unit-test project that adds this
+directory, and no workflow runs them.

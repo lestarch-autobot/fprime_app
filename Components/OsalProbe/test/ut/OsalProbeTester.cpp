@@ -159,26 +159,28 @@ void OsalProbeTester ::testOsalObjects() {
 void OsalProbeTester ::testValidation() {
     const Fw::CmdStringArg file = this->path("file");
     this->sendCmd_FILE_OPEN(0, CMD_SEQ, file, Os::FileMode::OPEN_NO_MODE, false);
-    ASSERT_CMD_RESPONSE(0, OsalProbe::OPCODE_FILE_OPEN, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
-    this->clearHistory();
+    this->expectRefused(OsalProbe::OPCODE_FILE_OPEN);
     this->sendCmd_FILE_READ(0, CMD_SEQ, OsalProbe::MAX_READ_SIZE + 1);
-    ASSERT_CMD_RESPONSE(0, OsalProbe::OPCODE_FILE_READ, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
-    this->clearHistory();
+    this->expectRefused(OsalProbe::OPCODE_FILE_READ);
     this->sendCmd_FILE_SEEK(0, CMD_SEQ, -1, true);
-    ASSERT_CMD_RESPONSE(0, OsalProbe::OPCODE_FILE_SEEK, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
-    this->clearHistory();
+    this->expectRefused(OsalProbe::OPCODE_FILE_SEEK);
     // A second open of the open file or directory
     this->sendCmd_FILE_OPEN(0, CMD_SEQ, file, Os::FileMode::OPEN_CREATE, true);
     this->expectOk(OsalProbe::OPCODE_FILE_OPEN);
     this->sendCmd_FILE_OPEN(0, CMD_SEQ, file, Os::FileMode::OPEN_CREATE, true);
-    ASSERT_CMD_RESPONSE(0, OsalProbe::OPCODE_FILE_OPEN, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
-    this->clearHistory();
+    this->expectRefused(OsalProbe::OPCODE_FILE_OPEN);
     this->sendCmd_DIR_OPEN(0, CMD_SEQ, this->path(""), Os::DirectoryOpenMode::READ);
     this->expectOk(OsalProbe::OPCODE_DIR_OPEN);
     this->sendCmd_DIR_OPEN(0, CMD_SEQ, this->path(""), Os::DirectoryOpenMode::READ);
-    ASSERT_CMD_RESPONSE(0, OsalProbe::OPCODE_DIR_OPEN, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
-    this->clearHistory();
+    this->expectRefused(OsalProbe::OPCODE_DIR_OPEN);
+}
+
+void OsalProbeTester ::expectRefused(FwOpcodeType opCode) {
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, opCode, CMD_SEQ, Fw::CmdResponse::VALIDATION_ERROR);
+    // A refused command made no call, so it reports no status
     ASSERT_EVENTS_SIZE(0);
+    this->clearHistory();
 }
 
 }  // namespace FPrimeApp

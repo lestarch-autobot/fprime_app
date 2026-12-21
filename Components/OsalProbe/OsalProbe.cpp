@@ -31,7 +31,7 @@ void OsalProbe ::FILE_OPEN_cmdHandler(FwOpcodeType opCode,
                                       const Fw::CmdStringArg& path,
                                       const Os::FileMode& mode,
                                       bool overwrite) {
-    // Os::File asserts on a mode outside this range and on an open of an open file
+    // Os::File asserts on a mode outside this range; one file is open at a time
     if ((not mode.isValid()) || (mode == Os::FileMode::OPEN_NO_MODE) || this->m_file.isOpen()) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
