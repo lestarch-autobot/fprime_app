@@ -40,6 +40,7 @@
 namespace PingEntries {
     namespace FPrimeApp_rateGroup1 {enum { WARN = 3, FATAL = 5 };}
     namespace FPrimeApp_tblPrmDb {enum { WARN = 3, FATAL = 5 };}
+    namespace FPrimeApp_fileManager {enum { WARN = 3, FATAL = 5 };}
 }  // namespace PingEntries
 
 // Definitions are placed within the same namespace as the FPP module that contains the topology.

@@ -22,6 +22,15 @@ class FatalTrigger final : public FatalTriggerComponentBase {
     void TRIGGER_FATAL_cmdHandler(FwOpcodeType opCode,  //!< The opcode
                                   U32 cmdSeq            //!< The command sequence number
                                   ) override;
+
+    //! Handler implementation for command TRIGGER_ASSERT
+    //!
+    //! Fails an FW_ASSERT with `value` as its argument. Responds EXECUTION_ERROR
+    //! only if the assertion returns.
+    void TRIGGER_ASSERT_cmdHandler(FwOpcodeType opCode,  //!< The opcode
+                                   U32 cmdSeq,           //!< The command sequence number
+                                   U32 value             //!< The argument of the failed assertion
+                                   ) override;
 };
 
 }  // namespace FPrimeApp

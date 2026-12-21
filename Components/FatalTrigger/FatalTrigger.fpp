@@ -1,12 +1,18 @@
 module FPrimeApp {
 
-    @ Raises a FATAL event on command. It lets an operator or a test exercise
-    @ the FATAL handling of the deployment: the FATAL is announced on the task
-    @ that dispatches the command, a task of the F Prime cFS application.
+    @ Test support: raises a FATAL event or fails an assertion on command. It
+    @ lets an operator or a test exercise the FATAL and assertion handling of
+    @ the deployment on the task that dispatches the command, a task of the
+    @ F Prime cFS application. Not for flight topologies.
     passive component FatalTrigger {
 
         @ Raise the FatalTriggered FATAL event
         sync command TRIGGER_FATAL()
+
+        @ Fail an FW_ASSERT that carries the given value as its argument
+        sync command TRIGGER_ASSERT(
+            value: U32 @< Reported as the argument of the failed assertion
+        )
 
         @ A FATAL was commanded
         event FatalTriggered() \

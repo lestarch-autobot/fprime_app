@@ -17,6 +17,9 @@ class FatalTriggerTester final : public FatalTriggerGTestBase {
     //! TRIGGER_FATAL raises FatalTriggered once and responds OK
     void testTriggerFatal();
 
+    //! TRIGGER_ASSERT fails one assertion carrying the commanded value
+    void testTriggerAssert();
+
   private:
     void connectPorts();    //!< Connects all ports for the component under test (auto-generated)
     void initComponents();  //!< Initializes the component under test (auto-generated)

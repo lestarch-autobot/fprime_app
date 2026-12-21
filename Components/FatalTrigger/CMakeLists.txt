@@ -12,5 +12,7 @@ register_fprime_ut(
     SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/FatalTriggerTestMain.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/FatalTriggerTester.cpp"
+    DEPENDS
+        Fw_Test # Test::UnitTestAssert, the non-aborting FW_ASSERT hook
     UT_AUTO_HELPERS
 )

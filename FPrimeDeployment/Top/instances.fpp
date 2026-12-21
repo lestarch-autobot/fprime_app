@@ -39,6 +39,12 @@ module FPrimeApp {
     stack size Default.STACK_SIZE \
     priority 180
 
+  @ File management by ground command, on the OSAL file system
+  instance fileManager: Svc.FileManager base id 0x1003C000 \
+    queue size Default.QUEUE_SIZE \
+    stack size Default.STACK_SIZE \
+    priority 190
+
   # ----------------------------------------------------------------------
   # Passive component instances
   # ----------------------------------------------------------------------
@@ -50,5 +56,7 @@ module FPrimeApp {
   instance echoCommander: FPrimeApp.EchoCommander base id 0x10021000
 
   instance fatalTrigger: FPrimeApp.FatalTrigger base id 0x10022000
+
+  instance osalProbe: FPrimeApp.OsalProbe base id 0x10023000
 
 }

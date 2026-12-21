@@ -30,6 +30,8 @@ module FPrimeApp {
     instance echoResponder
     instance echoCommander
     instance fatalTrigger
+    instance osalProbe
+    instance fileManager
     instance tblPrmDb
 
   # ----------------------------------------------------------------------
@@ -73,6 +75,7 @@ module FPrimeApp {
       rateGroup1.RateGroupMemberOut[5] -> echoCommander.run
       # Table Services validation and activation requests for the parameter table
       rateGroup1.RateGroupMemberOut[6] -> tblPrmDb.run
+      rateGroup1.RateGroupMemberOut[7] -> fileManager.schedIn
     }
 
     connections Commanding {

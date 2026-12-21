@@ -1,14 +1,17 @@
 # FPrimeApp::FatalTrigger
 
-A passive component that raises a FATAL event on command. It is test support for the reference
-deployment: it exists so that an operator or an integration test can exercise the FATAL handling of the deployment (`FPrimeCfs::CfsFatalHandler` in the `CfsCore`
-subtopology): the hosting cFS application stops, cFS and the other applications keep running.
+A passive component that raises a FATAL event or fails an assertion on command. It is test support for the
+reference deployment: it exists so that an operator or an integration test can exercise the FATAL handling
+(`FPrimeCfs::CfsFatalHandler` in the `CfsCore` subtopology) and the assertion handling (`FPrimeCfs::CfsSysLog`
+and `Svc::AssertFatalAdapter`) of the deployment: the hosting cFS application stops, cFS and the other
+applications keep running.
 
 ## Commands
 
 | Name | Kind | Description |
 | --- | --- | --- |
 | `TRIGGER_FATAL` | sync | Raises `FatalTriggered`, then responds `OK` |
+| `TRIGGER_ASSERT` | sync | Fails `FW_ASSERT(0, value)` with the `value` argument (`U32`) of the command; responds `EXECUTION_ERROR` if the assertion returns |
 
 ## Events
 
@@ -23,9 +26,20 @@ a child task of the F Prime cFS application). `Svc::EventManager` announces the 
 on that same task. With `FPrimeCfs::CfsFatalHandler` the handler does not return, so the `OK` command
 response is never sent and the command stays open on the ground.
 
-After the command, cFE ES deletes the F Prime application. Restart cFS to bring it back.
+`TRIGGER_ASSERT` fails one `FW_ASSERT` on that same task, with the commanded value as the assertion argument,
+so that a test can recognise its own assertion in the assertion text. In the reference deployment the
+assertion hook of `FPrimeCfs::CfsSysLog` writes the text to the cFE ES system log, `Svc::AssertFatalAdapter`
+raises its `AF_ASSERT_1` FATAL event, and the FATAL handler then acts as for `TRIGGER_FATAL`. The handler
+returns only when the assertion hook returns or assertions are compiled out (`FW_ASSERT_LEVEL` of
+`FW_NO_ASSERT`); the command then responds `EXECUTION_ERROR`, as it did not do what was commanded.
 
-The command has no arming step, by design. Do not instantiate the component in a flight topology.
+After either command, cFE ES deletes the F Prime application and its application record. The cFE ES
+command `CFE_ES_START_APP_CC` starts it again; `CFE_ES_RESTART_APP_CC` is rejected, as ES no longer knows
+an application of that name.
+
+The commands have no arming step, by design. Do not instantiate the component in a flight topology.
+Nothing but this sentence and the topology of the deployment keeps the component out of a build: it is
+compiled with the other components of `fprime_app` and instantiated in `FPrimeDeployment`.
 
 The unit test of the component is run by hand (`fprime-util check`); no workflow runs it.
 
@@ -34,3 +48,4 @@ The unit test of the component is run by hand (`fprime-util check`); no workflow
 | Requirement | Description | Verification |
 | --- | --- | --- |
 | FPRIMEAPP-FATALTRIGGER-001 | On `TRIGGER_FATAL` the component shall raise the `FatalTriggered` FATAL event once. | Unit Test |
+| FPRIMEAPP-FATALTRIGGER-002 | On `TRIGGER_ASSERT` the component shall fail one `FW_ASSERT` whose argument is the commanded value. | Unit Test |
